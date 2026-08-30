@@ -1,0 +1,100 @@
+/* Hide the player while we're deciding, so nothing flashes before the block. */
+html.ytwl-checking #movie_player,
+html.ytwl-blocked #movie_player {
+  visibility: hidden !important;
+}
+
+.ytwl-overlay {
+  position: fixed;
+  z-index: 999999;
+  background: #0f0f0f;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-family: "YouTube Sans", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.ytwl-overlay h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.ytwl-overlay p {
+  font-size: 14px;
+  color: #aaa;
+  margin: 0 0 16px;
+  max-width: 420px;
+}
+
+.ytwl-overlay .ytwl-channel {
+  color: #f00;
+  font-weight: 600;
+}
+
+.ytwl-overlay button {
+  background: #272727;
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ytwl-overlay button:hover {
+  background: #3d3d3d;
+}
+
+.ytwl-overlay .ytwl-spinner {
+  font-size: 13px;
+  color: #888;
+}
+
+/* Dim (obscure) cards/thumbnails for non-whitelisted channels. Uses a
+   near-opaque dark layer on top rather than just fading opacity, so the
+   thumbnail and title aren't readable at a glance. Clicks still pass
+   through (pointer-events: none on the layer) so the video/short page
+   itself is what actually blocks playback. */
+.ytwl-dim {
+  position: relative !important;
+  filter: grayscale(1) blur(3px);
+}
+
+.ytwl-dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 8, 0.88);
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+}
+
+/* Hide the left nav / guide drawer entirely while enforcement is on — it's
+   a one-click shortcut to Home, Shorts, Subscriptions, and other channels,
+   which defeats the "only search should work" point of the whole tool.
+   Covers both the classic desktop drawer and the mobile-web equivalent. */
+html.ytwl-hide-sidebar #guide,
+html.ytwl-hide-sidebar tp-yt-app-drawer#guide,
+html.ytwl-hide-sidebar ytd-mini-guide-renderer,
+html.ytwl-hide-sidebar ytd-guide-renderer,
+html.ytwl-hide-sidebar ytm-guide-renderer,
+html.ytwl-hide-sidebar ytm-app-drawer-view {
+  display: none !important;
+}
+
+/* Also hide the hamburger/menu button that opens it, so there's nothing
+   left to tap toward a sidebar that isn't there. */
+html.ytwl-hide-sidebar #guide-button,
+html.ytwl-hide-sidebar ytd-topbar-menu-button-renderer#guide-button,
+html.ytwl-hide-sidebar tp-yt-paper-icon-button#guide-icon,
+html.ytwl-hide-sidebar button[aria-label="Guide"],
+html.ytwl-hide-sidebar .mobile-topbar-header-menu-button,
+html.ytwl-hide-sidebar ytm-topbar-menu-button-renderer {
+  display: none !important;
+}

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>YouTube Channel Whitelist</title>
+  <style>
+    body {
+      width: 320px;
+      font-family: Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: #fff;
+      color: #0f0f0f;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 10px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .toggle-label {
+      font-size: 13px;
+    }
+    .focus-stats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .focus-stat {
+      flex: 1;
+      font-size: 11px;
+      color: #555;
+      text-align: center;
+      background: #f5f5f5;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .focus-stat .value {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f0f0f;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .add-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    button.primary {
+      background: #cc0000;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.primary:hover {
+      background: #a00000;
+    }
+    ul#list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+    li .meta {
+      color: #777;
+      font-size: 11px;
+    }
+    li button.remove {
+      background: none;
+      border: none;
+      color: #cc0000;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .empty {
+      color: #888;
+      font-size: 12px;
+      padding: 8px 0;
+      text-align: center;
+    }
+    .hint {
+      font-size: 11px;
+      color: #888;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    input[type="text"]:disabled,
+    button.primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .locked-hint {
+      font-size: 11px;
+      color: #a00000;
+      background: #fce8e6;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .power-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #eee;
+      color: #999;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .power-btn:hover {
+      filter: brightness(0.94);
+    }
+    .power-btn.on {
+      background: #e6f4ea;
+      color: #188038; /* green: enforcement active */
+    }
+    .power-btn.off {
+      background: #fce8e6;
+      color: #c5221f; /* red: enforcement off */
+    }
+
+    body {
+      position: relative;
+    }
+
+    #killSwitchPanel {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.97);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+      z-index: 50;
+    }
+    #killSwitchPanel.hidden {
+      display: none;
+    }
+    #ksMessage {
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 260px;
+      margin: 0 0 6px;
+    }
+    #ksSubMessage {
+      font-size: 11px;
+      color: #999;
+      margin: 0 0 14px;
+    }
+    #ksCountdown {
+      font-size: 44px;
+      font-weight: 700;
+      margin: 6px 0 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    #ksCountdown.hidden {
+      display: none;
+    }
+    #ksConfirmButtons {
+      display: flex;
+      gap: 10px;
+    }
+    #ksConfirmButtons.hidden {
+      display: none;
+    }
+    button.danger {
+      background: #cc0000;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.danger:hover {
+      background: #a00000;
+    }
+    button.secondary {
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.secondary:hover {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+  <h1>YouTube Channel Whitelist</h1>
+
+  <div class="row">
+    <span class="toggle-label">Enforce whitelist</span>
+    <button id="enabledToggle" class="power-btn" type="button" aria-label="Toggle enforcement">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v9"></path>
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="focus-stats">
+    <div class="focus-stat">
+      Current session
+      <span class="value" id="focusSessionValue">–</span>
+    </div>
+    <div class="focus-stat">
+      Lifetime total
+      <span class="value" id="focusLifetimeValue">–</span>
+    </div>
+  </div>
+
+  <div class="locked-hint" id="lockedHint" style="display:none;">
+    Turn off enforcement to add or remove channels.
+  </div>
+
+  <div class="add-row">
+    <input type="text" id="channelInput" placeholder="@handle, or @a, @b, @c for multiple" />
+    <button class="primary" id="addBtn">Add</button>
+  </div>
+
+  <div class="hint" id="countHint" style="margin-top:0; margin-bottom:8px;"></div>
+
+  <ul id="list"></ul>
+  <div class="empty" id="emptyMsg" style="display:none;">No channels whitelisted yet — while enforcement is on, everything will be blocked until you add one.</div>
+
+  <div class="hint">
+    Tip: use the channel's @handle (from its YouTube URL) for the most reliable match. You can also just type the display name, and add several at once separated by commas.
+  </div>
+
+  <div id="killSwitchPanel" class="hidden">
+    <p id="ksMessage">Take a breath.</p>
+    <p id="ksSubMessage">One moment before you turn this off…</p>
+    <div id="ksCountdown">5</div>
+    <div id="ksConfirmButtons" class="hidden">
+      <button class="danger" id="ksConfirmOff">Yes, turn it off</button>
+      <button class="secondary" id="ksCancel">Keep it on</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

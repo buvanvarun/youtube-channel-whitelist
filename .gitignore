@@ -1,0 +1,14 @@
+.DS_Store
+
+# Editor swap/lock/autosave files
+.#*
+\#*\#
+*~
+
+# Scratch folder used for screenshots/HTML dumps while debugging — not
+# part of the extension or its published assets.
+temp/
+
+# Local helper script for regenerating the demo GIF — not part of the
+# published extension.
+scripts/
